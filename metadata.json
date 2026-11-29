@@ -1,0 +1,6 @@
+{
+  "name": "Storyloom",
+  "description": "A browser-saved story studio for organizing separate stories by writing style templates, building arc timelines, tracking character cards and present status, mapping relationships, and maintaining worldbuilding lore.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
