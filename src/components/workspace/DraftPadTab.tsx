@@ -22,6 +22,7 @@ import {
   CheckCircle2,
   Circle,
   Link2,
+  BookOpen,
 } from 'lucide-react';
 import type {
   ChapterDraft,
@@ -39,12 +40,17 @@ import {
 } from '../../utils/storage';
 import { StatusIndicator } from '../StatusIndicator';
 import { SaveSyncIndicator } from '../SaveSyncIndicator';
+import { StudioAtmosphereMenu } from '../StudioAtmosphereMenu';
+import { BookReaderOverlay } from './BookReaderOverlay';
+import type { StudioSensoryPrefs } from '../../utils/studioPrefs';
 
 interface DraftPadTabProps {
   story: Story;
   template: StyleTemplate;
   focusMode: boolean;
   lastSavedAt: number | null;
+  studioPrefs?: StudioSensoryPrefs;
+  onChangeStudioPrefs?: (next: StudioSensoryPrefs) => void;
   onToggleFocusMode: (next?: boolean) => void;
   onSaveDrafts: (drafts: ChapterDraft[], wordDeltaForGoal: number) => void;
   onDeleteDraft: (draftId: string) => void;
@@ -57,6 +63,8 @@ export function DraftPadTab({
   template,
   focusMode,
   lastSavedAt,
+  studioPrefs,
+  onChangeStudioPrefs,
   onToggleFocusMode,
   onSaveDrafts,
   onDeleteDraft,
@@ -81,6 +89,7 @@ export function DraftPadTab({
   // Version Snapshots drawer state
   const [snapshotsOpen, setSnapshotsOpen] = useState(false);
   const [snapshotLabel, setSnapshotLabel] = useState('');
+  const [bookViewOpen, setBookViewOpen] = useState(false);
 
   // Keep track of the active draft's previous word count so only positive writing deltas fill the Daily Writing Goal ring
   const prevWordCountRef = useRef<{ draftId: string; words: number }>({
@@ -361,6 +370,15 @@ export function DraftPadTab({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {focusMode && studioPrefs && onChangeStudioPrefs && (
+            <StudioAtmosphereMenu
+              prefs={studioPrefs}
+              genreId={story.styleId}
+              compact
+              onChange={onChangeStudioPrefs}
+            />
+          )}
+
           <button
             type="button"
             onClick={handleCreateDraft}
@@ -495,6 +513,23 @@ export function DraftPadTab({
             >
               <History className="w-3.5 h-3.5" />
               Snapshots ({activeSnapshots.length})
+            </button>
+          )}
+
+          {/* Read as a Book Preview Mode Button */}
+          {activeDraft && (
+            <button
+              type="button"
+              onClick={() => {
+                setTypoMenuOpen(false);
+                setSnapshotsOpen(false);
+                setBookViewOpen(true);
+              }}
+              title="Preview this chapter typeset as a published book spread"
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border border-stone-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-stone-700 dark:text-zinc-200 hover:bg-stone-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <BookOpen className="w-3.5 h-3.5" />
+              Book View
             </button>
           )}
 
@@ -1215,6 +1250,16 @@ export function DraftPadTab({
           </aside>
         )}
       </div>
+
+      <BookReaderOverlay
+        open={bookViewOpen}
+        story={story}
+        template={template}
+        drafts={drafts}
+        activeDraftId={activeDraft?.id ?? null}
+        onSelectDraft={(id) => setActiveDraftId(id)}
+        onClose={() => setBookViewOpen(false)}
+      />
     </div>
   );
 }

@@ -13,6 +13,12 @@ import {
   loadTypography,
   saveTypography,
 } from './utils/typography';
+import {
+  loadStudioPrefs,
+  saveStudioPrefs,
+  type StudioSensoryPrefs,
+} from './utils/studioPrefs';
+import { soundEngine } from './utils/soundEngine';
 import { Toaster, toast } from 'sonner';
 import { StoryLibrary } from './components/StoryLibrary';
 import { StoryWorkspace, type WorkspaceTab } from './components/StoryWorkspace';
@@ -48,6 +54,7 @@ export default function App() {
   const [workspaceInitialCharId, setWorkspaceInitialCharId] = useState<string | null>(null);
   const [theme, setTheme] = useState<'light' | 'dark'>(() => loadTheme());
   const [typography, setTypography] = useState<TypographyConfig>(() => loadTypography());
+  const [studioPrefs, setStudioPrefs] = useState<StudioSensoryPrefs>(() => loadStudioPrefs());
 
   // Genre opening animation state
   const [transition, setTransition] = useState<PendingTransition | null>(null);
@@ -121,6 +128,17 @@ export default function App() {
   }, []);
 
   const activeStory = stories.find((s) => s.id === activeStoryId) ?? null;
+
+  useEffect(() => {
+    saveStudioPrefs(studioPrefs);
+    soundEngine.setSfxEnabled(studioPrefs.sfxEnabled);
+    const activeGenre = activeStory ? activeStory.styleId : 'library';
+    void soundEngine.syncMusic(
+      studioPrefs.musicEnabled,
+      activeGenre,
+      studioPrefs.musicVolume
+    );
+  }, [studioPrefs, activeStory]);
 
   const handleCompleteTransition = useCallback(() => {
     setTransition((current) => {
@@ -325,11 +343,13 @@ export default function App() {
           customTemplates={customTemplates}
           theme={theme}
           typography={typography}
+          studioPrefs={studioPrefs}
           lastSavedAt={lastSavedAt}
           initialTab={workspaceInitialTab}
           initialCharacterId={workspaceInitialCharId}
           onToggleTheme={toggleTheme}
           onChangeTypography={setTypography}
+          onChangeStudioPrefs={setStudioPrefs}
           onBackToLibrary={() => {
             setActiveStoryId(null);
             setWorkspaceInitialTab('overview');
@@ -347,9 +367,11 @@ export default function App() {
           customTemplates={customTemplates}
           theme={theme}
           typography={typography}
+          studioPrefs={studioPrefs}
           lastSavedAt={lastSavedAt}
           onToggleTheme={toggleTheme}
           onChangeTypography={setTypography}
+          onChangeStudioPrefs={setStudioPrefs}
           onOpenStory={handleOpenStoryWithAnimation}
           onOpenTaggedItem={handleOpenTaggedItem}
           onCreateStory={handleStartFromStyleCard}

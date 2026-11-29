@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { Layers, ArrowDownRight } from 'lucide-react';
+import { soundEngine } from '../utils/soundEngine';
 
 export interface DeckCardPreviewItem {
   id: string;
@@ -61,6 +62,7 @@ export function CardDeckPreview({
 
   const handleTriggerOpen = () => {
     if (isBursting) return;
+    soundEngine.playSfx('cardDeal');
     if (prefersReducedMotion) {
       onOpenDeck();
       return;
@@ -101,7 +103,10 @@ export function CardDeckPreview({
           handleTriggerOpen();
         }
       }}
-      onMouseEnter={() => setIsHovered(true)}
+      onMouseEnter={() => {
+        setIsHovered(true);
+        soundEngine.playSfx('cardFan');
+      }}
       onMouseLeave={() => {
         setIsHovered(false);
         setHoveredCardIdx(null);

@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import type { GenreStyleId } from '../types/story';
 import { getStyleTemplate } from '../data/styleTemplates';
+import { soundEngine } from '../utils/soundEngine';
 
 interface GenreTransitionOverlayProps {
   styleId: GenreStyleId | null;
@@ -519,6 +520,7 @@ export function GenreTransitionOverlay({
 }: GenreTransitionOverlayProps) {
   useEffect(() => {
     if (!styleId) return;
+    soundEngine.playSfx('genreOpen');
     const timer = window.setTimeout(() => {
       onComplete();
     }, 2150);
@@ -535,22 +537,43 @@ export function GenreTransitionOverlay({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.25 }}
+          transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
           onClick={onComplete}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/80 backdrop-blur-md cursor-pointer"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/82 backdrop-blur-md cursor-pointer"
           role="status"
           aria-live="polite"
         >
+          {/* Editorial Masked Curtain Reveal (Transitions.dev-inspired) */}
           <motion.div
-            initial={{ scale: 0.92, opacity: 0, y: 12 }}
-            animate={{ scale: 1, opacity: 1, y: 0 }}
-            exit={{ scale: 0.96, opacity: 0, y: -8 }}
-            transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+            initial={{
+              scale: 0.92,
+              opacity: 0,
+              y: 18,
+              clipPath: 'inset(10% 4% 10% 4% round 24px)',
+            }}
+            animate={{
+              scale: 1,
+              opacity: 1,
+              y: 0,
+              clipPath: 'inset(0% 0% 0% 0% round 16px)',
+            }}
+            exit={{
+              scale: 0.97,
+              opacity: 0,
+              y: -12,
+              clipPath: 'inset(0% 0% 18% 0% round 20px)',
+            }}
+            transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
             className="w-full max-w-lg rounded-2xl overflow-hidden border border-white/15 bg-[#0F1219] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Animated 2-second Genre Scene */}
-            <div className="relative h-52 sm:h-56 w-full overflow-hidden">
+            {/* Animated 2-second Genre Scene with Soft Iris Zoom */}
+            <motion.div
+              initial={{ scale: 1.08 }}
+              animate={{ scale: 1 }}
+              transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+              className="relative h-52 sm:h-56 w-full overflow-hidden"
+            >
               <GenreSceneArtwork styleId={styleId} />
               <div
                 className="absolute inset-0 bg-gradient-to-t from-[#0F1219] via-transparent to-black/25"
@@ -563,10 +586,15 @@ export function GenreTransitionOverlay({
               >
                 Skip
               </button>
-            </div>
+            </motion.div>
 
             {/* Caption & Progress Bar */}
-            <div className="px-6 py-5 space-y-3">
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
+              className="px-6 py-5 space-y-3"
+            >
               <div className="flex items-center gap-2 text-xs text-zinc-400">
                 <span
                   className="w-3.5 h-2 rounded-xs shrink-0"
@@ -597,7 +625,7 @@ export function GenreTransitionOverlay({
                   className="h-full w-full"
                 />
               </div>
-            </div>
+            </motion.div>
           </motion.div>
         </motion.div>
       )}

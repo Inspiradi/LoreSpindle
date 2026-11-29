@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Plus, Edit3, ArrowRight, Trash2, Check } from 'lucide-react';
+import { Plus, Edit3, ArrowRight, Trash2, Check, ImageDown } from 'lucide-react';
 import type { Character, Story, StyleTemplate, TimelineEvent } from '../../types/story';
 import { StatusIndicator } from '../StatusIndicator';
 import { StoryAnalytics } from './StoryAnalytics';
@@ -10,6 +10,7 @@ interface OverviewTabProps {
   story: Story;
   template: StyleTemplate;
   onEditStory: () => void;
+  onOpenShareCard?: () => void;
   onUpdateStory: (updater: (prev: Story) => Story) => void;
   onOpenAddCharacter: () => void;
   onOpenAddEvent: () => void;
@@ -21,6 +22,7 @@ export function OverviewTab({
   story,
   template,
   onEditStory,
+  onOpenShareCard,
   onUpdateStory,
   onOpenAddCharacter,
   onOpenAddEvent,
@@ -167,6 +169,17 @@ export function OverviewTab({
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            {onOpenShareCard && (
+              <button
+                type="button"
+                onClick={onOpenShareCard}
+                title="Export a crisp PNG story progress card"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-stone-200 dark:border-zinc-700 text-stone-700 dark:text-zinc-200 hover:bg-stone-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <ImageDown className="w-3.5 h-3.5" />
+                Share Card
+              </button>
+            )}
             <button
               type="button"
               onClick={onEditStory}

@@ -49,6 +49,9 @@ import { SaveSyncIndicator } from './SaveSyncIndicator';
 import { PWAInstallButton } from './PWAInstallButton';
 import { FontPairingSelector } from './FontPairingSelector';
 import { CardDeckPreview, type DeckCardPreviewItem } from './CardDeckPreview';
+import { StudioAtmosphereMenu } from './StudioAtmosphereMenu';
+import type { StudioSensoryPrefs } from '../utils/studioPrefs';
+import { soundEngine } from '../utils/soundEngine';
 import type { LegalTab } from './modals/LegalInfoModal';
 
 interface StoryLibraryProps {
@@ -56,9 +59,11 @@ interface StoryLibraryProps {
   customTemplates: StyleTemplate[];
   theme: 'light' | 'dark';
   typography: TypographyConfig;
+  studioPrefs: StudioSensoryPrefs;
   lastSavedAt: number | null;
   onToggleTheme: () => void;
   onChangeTypography: (next: TypographyConfig) => void;
+  onChangeStudioPrefs: (next: StudioSensoryPrefs) => void;
   onOpenStory: (story: Story) => void;
   onOpenTaggedItem: (
     story: Story,
@@ -139,9 +144,11 @@ export function StoryLibrary({
   customTemplates,
   theme,
   typography,
+  studioPrefs,
   lastSavedAt,
   onToggleTheme,
   onChangeTypography,
+  onChangeStudioPrefs,
   onOpenStory,
   onOpenTaggedItem,
   onCreateStory,
@@ -204,6 +211,7 @@ export function StoryLibrary({
   };
 
   const handleCloseStoriesDeck = (scrollIntoView = false) => {
+    soundEngine.playSfx('cardStack');
     setStoriesJustStacked(true);
     setStoriesDeckBursting(false);
     setStoriesDeckOpen(false);
@@ -229,6 +237,7 @@ export function StoryLibrary({
   };
 
   const handleCloseTemplatesDeck = (scrollIntoView = false) => {
+    soundEngine.playSfx('cardStack');
     setTemplatesJustStacked(true);
     setTemplatesDeckBursting(false);
     setTemplatesDeckOpen(false);
@@ -387,7 +396,11 @@ export function StoryLibrary({
 
   return (
     <div className="relative min-h-screen bg-[#FAFAF9] dark:bg-[#0B0D11] text-stone-900 dark:text-zinc-100">
-      <AmbientBackground accentHex={activeAccentHex} />
+      <AmbientBackground
+        accentHex={activeAccentHex}
+        liveAtmosphere={studioPrefs.liveAtmosphere}
+        theme={theme}
+      />
 
       {/* Strict 3-Zone Top Bar Contract */}
       <header className="sticky top-0 z-30 border-b border-stone-200/80 dark:border-zinc-800/80 bg-[#FAFAF9]/85 dark:bg-[#0B0D11]/85 backdrop-blur-md">
@@ -551,6 +564,12 @@ export function StoryLibrary({
                 <SlidersHorizontal className="w-3.5 h-3.5" />
                 Library Settings
               </button>
+
+              <StudioAtmosphereMenu
+                prefs={studioPrefs}
+                genreId="library"
+                onChange={onChangeStudioPrefs}
+              />
 
               <ThemeToggle theme={theme} onToggle={onToggleTheme} />
             </div>

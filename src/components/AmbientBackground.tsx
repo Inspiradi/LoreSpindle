@@ -1,5 +1,9 @@
+import { LiveAtmosphereCanvas } from './LiveAtmosphereCanvas';
+
 interface AmbientBackgroundProps {
   accentHex?: string;
+  liveAtmosphere?: boolean;
+  theme?: 'light' | 'dark';
 }
 
 interface FloatingRelic {
@@ -110,12 +114,21 @@ function RelicSvg({ kind, size }: { kind: FloatingRelic['kind']; size: number })
   }
 }
 
-export function AmbientBackground({ accentHex = '#0F766E' }: AmbientBackgroundProps) {
+export function AmbientBackground({
+  accentHex = '#0F766E',
+  liveAtmosphere = false,
+  theme = 'light',
+}: AmbientBackgroundProps) {
   return (
     <div
       className="fixed inset-0 pointer-events-none overflow-hidden z-0 select-none"
       aria-hidden="true"
     >
+      {/* Optional battery-conscious WebGL atmospheric mist shader (off by default) */}
+      {liveAtmosphere && (
+        <LiveAtmosphereCanvas accentHex={accentHex} theme={theme} />
+      )}
+
       {/* Subtle atmospheric glow orbs (dramatic in dark mode, warm subtle wash in light mode) */}
       <div
         className="absolute -top-32 -left-24 w-[480px] h-[480px] rounded-full blur-[120px] opacity-[0.09] dark:opacity-[0.16] transition-colors duration-700"

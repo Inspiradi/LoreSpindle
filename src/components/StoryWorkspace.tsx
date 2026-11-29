@@ -24,6 +24,7 @@ import {
   Maximize2,
   Minimize2,
   Type,
+  ImageDown,
 } from 'lucide-react';
 import type {
   ChapterDraft,
@@ -54,6 +55,9 @@ import { ThemeToggle } from './ThemeToggle';
 import { AmbientBackground } from './AmbientBackground';
 import { SaveSyncIndicator } from './SaveSyncIndicator';
 import { FontPairingSelector } from './FontPairingSelector';
+import { StudioAtmosphereMenu } from './StudioAtmosphereMenu';
+import type { StudioSensoryPrefs } from '../utils/studioPrefs';
+import { soundEngine } from '../utils/soundEngine';
 import type { UndoItem } from './UndoToast';
 import { OverviewTab } from './workspace/OverviewTab';
 import { DraftPadTab } from './workspace/DraftPadTab';
@@ -70,6 +74,7 @@ import { LoreModal } from './modals/LoreModal';
 import { MysteryModal } from './modals/MysteryModal';
 import { PlotLineModal } from './modals/PlotLineModal';
 import { StoryBiblePrintModal } from './modals/StoryBiblePrintModal';
+import { StoryCardExportModal } from './modals/StoryCardExportModal';
 import type { LegalTab } from './modals/LegalInfoModal';
 import {
   WorkspaceSearchModal,
@@ -91,11 +96,13 @@ interface StoryWorkspaceProps {
   customTemplates?: StyleTemplate[];
   theme: 'light' | 'dark';
   typography: TypographyConfig;
+  studioPrefs: StudioSensoryPrefs;
   lastSavedAt: number | null;
   initialTab?: WorkspaceTab;
   initialCharacterId?: string | null;
   onToggleTheme: () => void;
   onChangeTypography: (next: TypographyConfig) => void;
+  onChangeStudioPrefs: (next: StudioSensoryPrefs) => void;
   onBackToLibrary: () => void;
   onSwitchStory: (storyId: string) => void;
   onEditStoryMeta: () => void;
@@ -110,11 +117,13 @@ export function StoryWorkspace({
   customTemplates,
   theme,
   typography,
+  studioPrefs,
   lastSavedAt,
   initialTab = 'overview',
   initialCharacterId = null,
   onToggleTheme,
   onChangeTypography,
+  onChangeStudioPrefs,
   onBackToLibrary,
   onSwitchStory,
   onEditStoryMeta,
@@ -127,6 +136,7 @@ export function StoryWorkspace({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [quickSearchOpen, setQuickSearchOpen] = useState(false);
   const [bibleModalOpen, setBibleModalOpen] = useState(false);
+  const [shareCardOpen, setShareCardOpen] = useState(false);
   const [typographyModalOpen, setTypographyModalOpen] = useState(false);
   const [loreSearchSeed, setLoreSearchSeed] = useState('');
 
@@ -812,6 +822,10 @@ export function StoryWorkspace({
             <span className="font-mono tabular-nums shrink-0">{story.currentChapter}</span>
           </div>
 
+          <div className="mt-1.5">
+            <SaveSyncIndicator lastSavedAt={lastSavedAt} compact />
+          </div>
+
           <div className="mt-2.5 grid grid-cols-2 gap-1.5">
             <button
               type="button"
@@ -861,6 +875,9 @@ export function StoryWorkspace({
                 key={id}
                 type="button"
                 onClick={() => {
+                  if (activeTab !== id) {
+                    soundEngine.playSfx('tabSwitch');
+                  }
                   setActiveTab(id);
                   setMobileMenuOpen(false);
                 }}
@@ -989,14 +1006,14 @@ export function StoryWorkspace({
 
       {/* Sidebar Utilities & Theme Toggle */}
       <div className="p-4 border-t border-stone-200 dark:border-zinc-800 space-y-2 shrink-0">
-        <div className="grid grid-cols-3 gap-1.5">
+        <div className="grid grid-cols-2 gap-1.5">
           <button
             type="button"
             onClick={onEditStoryMeta}
             className="inline-flex items-center justify-center gap-1 px-2 py-2 text-[11px] font-medium rounded-lg border border-stone-200 dark:border-zinc-800 text-stone-700 dark:text-zinc-300 hover:bg-stone-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer whitespace-nowrap"
           >
             <Settings className="w-3 h-3" />
-            Info
+            Story Info
           </button>
           <button
             type="button"
@@ -1005,7 +1022,7 @@ export function StoryWorkspace({
             className="inline-flex items-center justify-center gap-1 px-2 py-2 text-[11px] font-medium rounded-lg border border-stone-200 dark:border-zinc-800 text-stone-700 dark:text-zinc-300 hover:bg-stone-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer whitespace-nowrap"
           >
             <Download className="w-3 h-3" />
-            JSON
+            Export JSON
           </button>
           <button
             type="button"
@@ -1017,27 +1034,46 @@ export function StoryWorkspace({
             className="inline-flex items-center justify-center gap-1 px-2 py-2 text-[11px] font-medium rounded-lg border border-stone-200 dark:border-zinc-800 text-stone-700 dark:text-zinc-300 hover:bg-stone-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer whitespace-nowrap"
           >
             <FileText className="w-3 h-3" />
-            Bible
+            Story Bible
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setShareCardOpen(true);
+              setMobileMenuOpen(false);
+            }}
+            title="Render a shareable PNG Story Card"
+            className="inline-flex items-center justify-center gap-1 px-2 py-2 text-[11px] font-medium rounded-lg border border-stone-200 dark:border-zinc-800 text-stone-700 dark:text-zinc-300 hover:bg-stone-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer whitespace-nowrap"
+          >
+            <ImageDown className="w-3 h-3" />
+            Share Card
           </button>
         </div>
 
         <div className="flex items-center justify-between gap-1.5 pt-1">
           <div className="flex items-center gap-1.5">
             <ThemeToggle theme={theme} onToggle={onToggleTheme} compact />
-            <button
-              type="button"
-              onClick={() => {
-                setTypographyModalOpen(true);
-                setMobileMenuOpen(false);
-              }}
-              title="Change studio font pairings"
-              className="inline-flex items-center gap-1 px-2 py-1.5 text-[11px] font-medium rounded-lg border border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-stone-600 dark:text-zinc-300 hover:bg-stone-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer whitespace-nowrap"
-            >
-              <Type className="w-3 h-3" />
-              Fonts
-            </button>
+            <StudioAtmosphereMenu
+              prefs={studioPrefs}
+              genreId={story.styleId}
+              compact
+              direction="up"
+              align="left"
+              onChange={onChangeStudioPrefs}
+            />
           </div>
-          <SaveSyncIndicator lastSavedAt={lastSavedAt} compact />
+          <button
+            type="button"
+            onClick={() => {
+              setTypographyModalOpen(true);
+              setMobileMenuOpen(false);
+            }}
+            title="Change studio font pairings"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-medium rounded-lg border border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-stone-600 dark:text-zinc-300 hover:bg-stone-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer whitespace-nowrap"
+          >
+            <Type className="w-3 h-3" />
+            Fonts
+          </button>
         </div>
 
         {onOpenLegal && (
@@ -1073,7 +1109,11 @@ export function StoryWorkspace({
 
   return (
     <div className="relative min-h-screen flex bg-[#FAFAF9] dark:bg-[#0B0D11] text-stone-900 dark:text-zinc-100">
-      <AmbientBackground accentHex={template.palette.swatchHex} />
+      <AmbientBackground
+        accentHex={template.palette.swatchHex}
+        liveAtmosphere={studioPrefs.liveAtmosphere}
+        theme={theme}
+      />
 
       {/* Desktop Sidebar (hidden in Focus Mode) */}
       {!focusMode && (
@@ -1130,6 +1170,12 @@ export function StoryWorkspace({
               </div>
             </div>
             <div className="flex items-center gap-1.5 shrink-0">
+              <StudioAtmosphereMenu
+                prefs={studioPrefs}
+                genreId={story.styleId}
+                compact
+                onChange={onChangeStudioPrefs}
+              />
               <button
                 type="button"
                 onClick={() => setQuickSearchOpen(true)}
@@ -1150,6 +1196,8 @@ export function StoryWorkspace({
               template={template}
               focusMode={focusMode}
               lastSavedAt={lastSavedAt}
+              studioPrefs={studioPrefs}
+              onChangeStudioPrefs={onChangeStudioPrefs}
               onToggleFocusMode={handleToggleFocusMode}
               onSaveDrafts={handleSaveDrafts}
               onDeleteDraft={handleDeleteDraft}
@@ -1160,16 +1208,17 @@ export function StoryWorkspace({
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={activeTab}
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.16, ease: 'easeOut' }}
+                initial={{ opacity: 0, y: 10, filter: 'blur(3px)' }}
+                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                exit={{ opacity: 0, y: -6, filter: 'blur(2px)' }}
+                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
               >
                 {activeTab === 'overview' && (
                   <OverviewTab
                     story={story}
                     template={template}
                     onEditStory={onEditStoryMeta}
+                    onOpenShareCard={() => setShareCardOpen(true)}
                     onUpdateStory={onUpdateStory}
                     onOpenAddCharacter={() => {
                       setEditingCharacter(null);
@@ -1190,6 +1239,8 @@ export function StoryWorkspace({
                     template={template}
                     focusMode={focusMode}
                     lastSavedAt={lastSavedAt}
+                    studioPrefs={studioPrefs}
+                    onChangeStudioPrefs={onChangeStudioPrefs}
                     onToggleFocusMode={handleToggleFocusMode}
                     onSaveDrafts={handleSaveDrafts}
                     onDeleteDraft={handleDeleteDraft}
@@ -1421,6 +1472,13 @@ export function StoryWorkspace({
         story={story}
         template={template}
         onClose={() => setBibleModalOpen(false)}
+      />
+
+      <StoryCardExportModal
+        open={shareCardOpen}
+        story={story}
+        template={template}
+        onClose={() => setShareCardOpen(false)}
       />
 
       {typographyModalOpen && (
