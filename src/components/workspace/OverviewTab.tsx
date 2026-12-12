@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Plus, Edit3, ArrowRight, Trash2, Check, ImageDown } from 'lucide-react';
 import type { Character, Story, StyleTemplate, TimelineEvent } from '../../types/story';
 import { StatusIndicator } from '../StatusIndicator';
+import { ParallaxGenreBanner } from '../ParallaxGenreBanner';
 import { StoryAnalytics } from './StoryAnalytics';
 import { ContinuityChecker } from './ContinuityChecker';
 import { StoryProgressBar } from './StoryProgressBar';
@@ -9,6 +10,7 @@ import { StoryProgressBar } from './StoryProgressBar';
 interface OverviewTabProps {
   story: Story;
   template: StyleTemplate;
+  parallaxDepth?: boolean;
   onEditStory: () => void;
   onOpenShareCard?: () => void;
   onUpdateStory: (updater: (prev: Story) => Story) => void;
@@ -21,6 +23,7 @@ interface OverviewTabProps {
 export function OverviewTab({
   story,
   template,
+  parallaxDepth = true,
   onEditStory,
   onOpenShareCard,
   onUpdateStory,
@@ -73,31 +76,15 @@ export function OverviewTab({
 
   return (
     <div className="space-y-8">
-      {/* Story Header Banner with Genre Artwork & Style Color Tile */}
+      {/* Story Header Banner with 4-Plane 2.5D Genre Parallax Stage */}
       <section className="rounded-xl border border-stone-200 dark:border-zinc-800 bg-white/95 dark:bg-[#13161D]/95 backdrop-blur-xs overflow-hidden">
-        <div
-          className="relative h-28 sm:h-36 w-full overflow-hidden"
-          style={{
-            background: `linear-gradient(135deg, ${template.palette.swatchHex} 0%, #18181B 100%)`,
-          }}
+        <ParallaxGenreBanner
+          template={template}
+          enabled={parallaxDepth}
+          heightClass="h-40 sm:h-48"
+          scrollParallax
         >
-          {template.coverImage && (
-            <img
-              src={template.coverImage}
-              alt=""
-              aria-hidden="true"
-              referrerPolicy="no-referrer"
-              onError={(e) => {
-                e.currentTarget.style.display = 'none';
-              }}
-              className={`w-full h-full opacity-90 ${template.imageClassName ?? 'object-cover'}`}
-            />
-          )}
-          <div
-            className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/30 to-black/15"
-            aria-hidden="true"
-          />
-          <div className="absolute bottom-3 left-6 right-6 flex items-center justify-between gap-3 text-xs text-white/90">
+          <div className="absolute bottom-3.5 left-6 right-6 z-10 flex items-center justify-between gap-3 text-xs text-white/90">
             <span className="inline-flex items-center gap-2 font-semibold">
               <span
                 className="w-3.5 h-2 rounded-xs shrink-0"
@@ -110,7 +97,7 @@ export function OverviewTab({
               {story.status} · {story.currentChapter}
             </span>
           </div>
-        </div>
+        </ParallaxGenreBanner>
         <div className="p-5 sm:p-6 md:p-8 flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6">
           <div className="space-y-3 max-w-3xl">
             <div className="flex flex-wrap items-center gap-2 text-xs text-stone-500 dark:text-zinc-400">

@@ -1217,6 +1217,7 @@ export function StoryWorkspace({
                   <OverviewTab
                     story={story}
                     template={template}
+                    parallaxDepth={studioPrefs.parallaxDepth}
                     onEditStory={onEditStoryMeta}
                     onOpenShareCard={() => setShareCardOpen(true)}
                     onUpdateStory={onUpdateStory}

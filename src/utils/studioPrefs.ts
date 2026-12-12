@@ -3,6 +3,7 @@ export interface StudioSensoryPrefs {
   sfxEnabled: boolean;
   musicVolume: number; // 0..1
   liveAtmosphere: boolean; // optional WebGL shader (off by default to save battery)
+  parallaxDepth: boolean; // lightweight CSS/compositor 2.5D multi-plane parallax
 }
 
 export const DEFAULT_STUDIO_PREFS: StudioSensoryPrefs = {
@@ -10,6 +11,7 @@ export const DEFAULT_STUDIO_PREFS: StudioSensoryPrefs = {
   sfxEnabled: false,
   musicVolume: 0.45,
   liveAtmosphere: false,
+  parallaxDepth: true,
 };
 
 const STORAGE_KEY = 'storyloom_studio_sensory_v1';
@@ -28,6 +30,10 @@ export function loadStudioPrefs(): StudioSensoryPrefs {
           ? Math.max(0.05, Math.min(1, parsed.musicVolume))
           : DEFAULT_STUDIO_PREFS.musicVolume,
       liveAtmosphere: Boolean(parsed?.liveAtmosphere),
+      parallaxDepth:
+        typeof parsed?.parallaxDepth === 'boolean'
+          ? parsed.parallaxDepth
+          : DEFAULT_STUDIO_PREFS.parallaxDepth,
     };
   } catch {
     return DEFAULT_STUDIO_PREFS;

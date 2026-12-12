@@ -7,6 +7,7 @@ import {
   Sparkles,
   SlidersHorizontal,
   BatteryCharging,
+  Layers,
 } from 'lucide-react';
 import type { GenreStyleId } from '../types/story';
 import type { StudioSensoryPrefs } from '../utils/studioPrefs';
@@ -59,6 +60,8 @@ export function StudioAtmosphereMenu({
   const toggleSfx = () => onChange({ ...prefs, sfxEnabled: !prefs.sfxEnabled });
   const toggleAtmosphere = () =>
     onChange({ ...prefs, liveAtmosphere: !prefs.liveAtmosphere });
+  const toggleParallax = () =>
+    onChange({ ...prefs, parallaxDepth: !prefs.parallaxDepth });
 
   return (
     <div ref={rootRef} className="relative">
@@ -239,6 +242,37 @@ export function StudioAtmosphereMenu({
                 <span
                   className={`inline-block h-4 w-4 rounded-full bg-white shadow-xs transition-transform ${
                     prefs.liveAtmosphere ? 'translate-x-5' : 'translate-x-1'
+                  }`}
+                />
+              </button>
+            </div>
+
+            {/* 2.5D Multi-Plane Parallax Toggle */}
+            <div className="rounded-lg border border-stone-200/80 dark:border-zinc-800 bg-stone-50/70 dark:bg-zinc-900/50 p-3 flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-900 dark:text-zinc-100">
+                  <Layers className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400 shrink-0" />
+                  2.5D Depth Parallax
+                </div>
+                <p className="text-[11px] text-stone-500 dark:text-zinc-400 mt-0.5">
+                  Multi-plane diorama motion on hero &amp; banners
+                </p>
+              </div>
+
+              <button
+                type="button"
+                role="switch"
+                aria-checked={prefs.parallaxDepth}
+                onClick={toggleParallax}
+                className={`relative inline-flex h-6 w-10 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
+                  prefs.parallaxDepth
+                    ? 'bg-teal-600 dark:bg-teal-500'
+                    : 'bg-stone-300 dark:bg-zinc-700'
+                }`}
+              >
+                <span
+                  className={`inline-block h-4 w-4 rounded-full bg-white shadow-xs transition-transform ${
+                    prefs.parallaxDepth ? 'translate-x-5' : 'translate-x-1'
                   }`}
                 />
               </button>

@@ -50,6 +50,8 @@ import { PWAInstallButton } from './PWAInstallButton';
 import { FontPairingSelector } from './FontPairingSelector';
 import { CardDeckPreview, type DeckCardPreviewItem } from './CardDeckPreview';
 import { StudioAtmosphereMenu } from './StudioAtmosphereMenu';
+import { StoryLibraryHeroStage } from './StoryLibraryHeroStage';
+import { ParallaxGenreBanner } from './ParallaxGenreBanner';
 import type { StudioSensoryPrefs } from '../utils/studioPrefs';
 import { soundEngine } from '../utils/soundEngine';
 import type { LegalTab } from './modals/LegalInfoModal';
@@ -523,55 +525,67 @@ export function StoryLibrary({
       </header>
 
       <main className="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-8 py-8 sm:py-12 space-y-14 sm:space-y-16">
-        {/* Studio Intro + Settings/Export/Theme Utility Row */}
+        {/* Studio Intro 2-Column Editorial Split + 2.5D Interactive Story Diorama */}
         <section id="library" className="space-y-7 scroll-mt-24">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-            <div className="max-w-2xl space-y-3">
-              <p className="text-xs font-medium text-stone-500 dark:text-zinc-400">
-                Multi-Genre Story Studio · {allTemplates.length} Writing Style Templates · Saved in Browser
-              </p>
-              <h1 className="font-display text-3xl sm:text-5xl font-semibold tracking-tight text-stone-900 dark:text-zinc-50 leading-[1.08]">
-                Sort every world, timeline, and character status in one place.
-              </h1>
-              <p className="text-sm sm:text-base text-stone-600 dark:text-zinc-400 leading-relaxed">
-                Separate your stories by writing style—Cultivation, System Leveling, Isekai, Romance, Drama, Dark Fantasy, Sci-Fi, or Urban Thriller—with custom character sheets, arc timelines, and dramatic dark mode focus.
-              </p>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-8 items-stretch">
+            <div className="lg:col-span-6 flex flex-col justify-between gap-6">
+              <div className="space-y-3.5">
+                <p className="text-xs font-medium text-stone-500 dark:text-zinc-400">
+                  Multi-Genre Story Studio · {allTemplates.length} Writing Style Templates · Saved in Browser
+                </p>
+                <h1 className="font-display text-3xl sm:text-5xl font-semibold tracking-tight text-stone-900 dark:text-zinc-50 leading-[1.08] text-balance">
+                  Sort every world, timeline, and character status in one place.
+                </h1>
+                <p className="text-sm sm:text-base text-stone-600 dark:text-zinc-400 leading-relaxed max-w-xl">
+                  Separate your stories by writing style—Cultivation, System Leveling, Isekai, Romance, Drama, Dark Fantasy, Sci-Fi, or Urban Thriller—with custom character sheets, arc timelines, and dramatic dark mode focus.
+                </p>
+              </div>
+
+              {/* Library Settings, PWA Install, Atmosphere & Theme Controls */}
+              <div className="flex flex-wrap items-center gap-2.5">
+                <PWAInstallButton />
+
+                <button
+                  type="button"
+                  onClick={handleExportDatabase}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg border border-stone-200 dark:border-zinc-700 bg-white/90 dark:bg-zinc-900/90 text-stone-800 dark:text-zinc-100 hover:bg-stone-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  Export
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setSettingsOpen((prev) => !prev)}
+                  aria-expanded={settingsOpen}
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border transition-colors cursor-pointer whitespace-nowrap ${
+                    settingsOpen
+                      ? 'border-stone-900 bg-stone-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
+                      : 'border-stone-200 dark:border-zinc-800 bg-white/90 dark:bg-zinc-900/90 text-stone-700 dark:text-zinc-200 hover:bg-stone-100 dark:hover:bg-zinc-800'
+                  }`}
+                >
+                  <SlidersHorizontal className="w-3.5 h-3.5" />
+                  Library Settings
+                </button>
+
+                <StudioAtmosphereMenu
+                  prefs={studioPrefs}
+                  genreId="library"
+                  onChange={onChangeStudioPrefs}
+                />
+
+                <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+              </div>
             </div>
 
-            {/* Library Settings, PWA Install & Theme Controls */}
-            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-              <PWAInstallButton />
-
-              <button
-                type="button"
-                onClick={handleExportDatabase}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg border border-stone-200 dark:border-zinc-700 bg-white/90 dark:bg-zinc-900/90 text-stone-800 dark:text-zinc-100 hover:bg-stone-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer whitespace-nowrap"
-              >
-                <Download className="w-3.5 h-3.5" />
-                Export
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setSettingsOpen((prev) => !prev)}
-                aria-expanded={settingsOpen}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border transition-colors cursor-pointer whitespace-nowrap ${
-                  settingsOpen
-                    ? 'border-stone-900 bg-stone-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
-                    : 'border-stone-200 dark:border-zinc-800 bg-white/90 dark:bg-zinc-900/90 text-stone-700 dark:text-zinc-200 hover:bg-stone-100 dark:hover:bg-zinc-800'
-                }`}
-              >
-                <SlidersHorizontal className="w-3.5 h-3.5" />
-                Library Settings
-              </button>
-
-              <StudioAtmosphereMenu
-                prefs={studioPrefs}
-                genreId="library"
-                onChange={onChangeStudioPrefs}
+            <div className="lg:col-span-6">
+              <StoryLibraryHeroStage
+                templates={allTemplates}
+                activeFilterId={styleFilter}
+                enabled={studioPrefs.parallaxDepth}
+                onCreateStory={(styleId) => onCreateStory(styleId)}
+                onPreviewReveal={(styleId) => onPreviewGenreAnimation(styleId)}
               />
-
-              <ThemeToggle theme={theme} onToggle={onToggleTheme} />
             </div>
           </div>
 
@@ -945,31 +959,15 @@ export function StoryLibrary({
                             darkAccentHex={tpl.palette.darkSwatchHex}
                             className="w-full"
                           >
-                    {/* Atmospheric Visual Header Strip using Genre Artwork */}
-                    <div
+                    {/* Atmospheric 2.5D Multi-Plane Header Strip */}
+                    <ParallaxGenreBanner
+                      template={tpl}
+                      enabled={studioPrefs.parallaxDepth}
+                      heightClass="h-28"
+                      compactCutout
                       onClick={() => onOpenStory(story)}
-                      className="relative h-24 w-full overflow-hidden cursor-pointer"
-                      style={{
-                        background: `linear-gradient(135deg, ${tpl.palette.swatchHex} 0%, #18181B 100%)`,
-                      }}
                     >
-                      {tpl.coverImage && (
-                        <img
-                          src={tpl.coverImage}
-                          alt=""
-                          aria-hidden="true"
-                          referrerPolicy="no-referrer"
-                          onError={(e) => {
-                            e.currentTarget.style.display = 'none';
-                          }}
-                          className={`w-full h-full opacity-90 transition-transform duration-500 group-hover/spot:scale-105 ${tpl.imageClassName ?? 'object-cover'}`}
-                        />
-                      )}
-                      <div
-                        className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/30 to-black/10"
-                        aria-hidden="true"
-                      />
-                      <div className="absolute bottom-2.5 left-5 right-5 flex items-center justify-between gap-2 text-xs text-white/90">
+                      <div className="absolute bottom-2.5 left-5 right-5 z-10 flex items-center justify-between gap-2 text-xs text-white/90">
                         <span className="inline-flex items-center gap-2 font-semibold">
                           <span
                             className="w-3 h-2 rounded-xs shrink-0"
@@ -982,7 +980,7 @@ export function StoryLibrary({
                           {story.currentChapter}
                         </span>
                       </div>
-                    </div>
+                    </ParallaxGenreBanner>
 
                     <div
                       onClick={() => onOpenStory(story)}
